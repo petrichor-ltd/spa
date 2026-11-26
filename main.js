@@ -279,7 +279,6 @@ const bookShopSection = document.querySelector("[data-book-shop]");
 const navSections = Array.from(document.querySelectorAll("[data-nav-section]"));
 const navLinks = Array.from(document.querySelectorAll("[data-nav-link]"));
 let toastTimer;
-let isBookShopInView = false;
 const themeStorageKey = "spa-theme-v2";
 const payuniFallbackPaymentUrl = "https://api.payuni.com.tw/api/uop/receive_info/2/1/BNNL27809884/GLeUenL68pDHZWBUlFdV";
 const payuniSigningEndpoint = document.querySelector("[data-book-shop]")?.dataset.paymentEndpoint?.trim() || "";
@@ -437,7 +436,14 @@ const shopPromotions = [
   { count: 4, amount: 500, id: "ebook_4_for_500" },
   { count: shopBooks.length, amount: 1000, id: "ebook_all_for_1000" }
 ];
+const membershipOffer = {
+  id: "membership_2027_all_books_1980",
+  title: "2027 美萌台灣地區會員＋全書取用",
+  amount: 1980,
+  year: 2027
+};
 const selectedShopBookIds = new Set();
+let selectedShopPlan = "ebooks";
 let pendingCheckoutOrder = null;
 
 const getStoredTheme = () => {
@@ -622,11 +628,15 @@ const closeCheckoutDialog = () => {
 
 const getShopSelection = () => Array.from(selectedShopBookIds).map((id) => shopBookMap.get(id)).filter(Boolean);
 
-const getShopPromotion = (count) => shopPromotions.find((promotion) => promotion.count === count);
+const getShopPromotion = (count) => {
+  if (selectedShopPlan === "membership") return count === shopBooks.length ? membershipOffer : undefined;
+  return shopPromotions.find((promotion) => promotion.count === count);
+};
 const getShopPrice = (count) => getShopPromotion(count)?.amount || 0;
 const formatShopAmount = (amount) => `NT$${amount.toLocaleString("en-US")}`;
 
 const getShopHint = (count) => {
+  if (selectedShopPlan === "membership") return "2027 會員方案已選擇，年費 NT$1,980，含全套電子書與六大福利。";
   if (count === shopBooks.length) return `全套優惠已成立，${shopBooks.length} 本只要 NT$1,000。`;
   if (count > 4) return `再加入 ${shopBooks.length - count} 本，即可用 NT$1,000 選購全套；或移除至 4 本。`;
   if (count === 0) return "任選 2 本、4 本，或一次選購全套。";
@@ -636,12 +646,20 @@ const getShopHint = (count) => {
   return "四本優惠已成立，可直接結帳。";
 };
 
+const syncMobileCartVisibility = (hasBooks = selectedShopBookIds.size > 0) => {
+  if (!mobileCartBar || !bookShopSection) return;
+  const bounds = bookShopSection.getBoundingClientRect();
+  const inset = window.innerHeight * 0.08;
+  const isInView = bounds.bottom > inset && bounds.top < window.innerHeight - inset;
+  mobileCartBar.classList.toggle("is-visible", hasBooks && isInView);
+};
+
 const renderMobileCart = (books, amount) => {
   if (!mobileCartBar || !mobileCartCount || !mobileCartTotal || !mobileCheckoutButton) return;
   const hasBooks = books.length > 0;
   mobileCartBar.hidden = !hasBooks;
-  mobileCartBar.classList.toggle("is-visible", hasBooks && isBookShopInView);
-  mobileCartCount.textContent = `${books.length} 本電子書`;
+  syncMobileCartVisibility(hasBooks);
+  mobileCartCount.textContent = selectedShopPlan === "membership" ? "2027 會員＋全書取用" : `${books.length} 本電子書`;
   mobileCartTotal.textContent = amount ? formatShopAmount(amount) : getShopHint(books.length);
   mobileCheckoutButton.disabled = amount === 0;
   mobileCheckoutButton.textContent = amount ? `確認訂單・${formatShopAmount(amount)}` : "尚未符合優惠";
@@ -650,12 +668,17 @@ const renderMobileCart = (books, amount) => {
 const buildShopOrder = () => {
   const books = getShopSelection();
   const amount = getShopPrice(books.length);
+  const isMembership = selectedShopPlan === "membership";
+  const bookDescription = books.map((book) => book.title).join("、");
   return {
     amount,
     count: books.length,
     promotion: getShopPromotion(books.length)?.id || "",
+    plan: selectedShopPlan,
+    planTitle: isMembership ? membershipOffer.title : "電子書選購",
+    membershipYear: isMembership ? membershipOffer.year : null,
     books: books.map((book) => ({ id: book.id, title: book.title })),
-    description: books.map((book) => book.title).join("、"),
+    description: isMembership ? `${membershipOffer.title}｜${bookDescription}` : bookDescription,
     createdAt: new Date().toISOString()
   };
 };
@@ -711,9 +734,12 @@ const renderShopCart = () => {
 
   const books = getShopSelection();
   const amount = getShopPrice(books.length);
+  const isMembership = selectedShopPlan === "membership";
+  const membershipNote = document.querySelector("[data-cart-membership]");
   cartItems.textContent = "";
   cartEmpty.hidden = books.length > 0;
   if (clearCartButton) clearCartButton.hidden = books.length === 0;
+  if (membershipNote) membershipNote.hidden = !isMembership;
 
   books.forEach((book) => {
     const item = document.createElement("div");
@@ -721,7 +747,7 @@ const renderShopCart = () => {
     item.innerHTML = `
       <img src="${book.image}" alt="" loading="lazy" />
       <span>${book.title}</span>
-      <button type="button" data-remove-book="${book.id}" aria-label="移除 ${book.title}">移除</button>
+      <button type="button" data-remove-book="${book.id}" aria-label="移除 ${book.title}"${isMembership ? " hidden" : ""}>移除</button>
     `;
     cartItems.append(item);
   });
@@ -754,10 +780,20 @@ const renderShopCart = () => {
   });
 
   document.querySelectorAll("[data-add-all-books]").forEach((button) => {
-    const isComplete = books.length === shopBooks.length;
+    const isComplete = books.length === shopBooks.length && !isMembership;
     button.textContent = isComplete ? "全套已加入" : `選購全套 ${shopBooks.length} 本`;
     button.setAttribute("aria-pressed", String(isComplete));
     button.disabled = isComplete;
+  });
+
+  document.querySelectorAll("[data-select-membership]").forEach((button) => {
+    button.textContent = isMembership ? "會員方案已選擇" : "選擇會員方案・NT$1,980";
+    button.setAttribute("aria-pressed", String(isMembership));
+    button.disabled = isMembership;
+  });
+
+  document.querySelectorAll("[data-shop-plan]").forEach((input) => {
+    input.checked = input.value === selectedShopPlan;
   });
 };
 
@@ -773,6 +809,7 @@ const addShopBook = (id) => {
 };
 
 const removeShopBook = (id) => {
+  selectedShopPlan = "ebooks";
   selectedShopBookIds.delete(id);
   renderShopCart();
   showToast("已從選購區移除。");
@@ -781,6 +818,10 @@ const removeShopBook = (id) => {
 const openCheckoutDialog = (order) => {
   if (!checkoutDialog || !checkoutConfirmBooks || !checkoutConfirmAmount || !checkoutManualAmount || !checkoutProceedButton) return;
   pendingCheckoutOrder = order;
+  const checkoutPlan = document.querySelector("[data-checkout-plan]");
+  const membershipNote = document.querySelector("[data-checkout-membership]");
+  if (checkoutPlan) checkoutPlan.textContent = order.planTitle;
+  if (membershipNote) membershipNote.hidden = order.plan !== "membership";
   checkoutConfirmBooks.textContent = "";
   order.books.forEach((book) => {
     const item = document.createElement("li");
@@ -849,20 +890,43 @@ const initBookShop = () => {
     button.addEventListener("click", () => addShopBook(button.getAttribute("data-add-book")));
   });
 
+  const selectCompletePlan = (plan) => {
+    selectedShopPlan = plan;
+    shopBooks.forEach((book) => selectedShopBookIds.add(book.id));
+    renderShopCart();
+  };
+
+  const reviewCompletePlan = (plan) => {
+    selectCompletePlan(plan);
+    showToast(plan === "membership" ? "已選擇 2027 會員方案，含全套電子書。" : `已加入全套 ${shopBooks.length} 本電子書。`);
+    checkoutButton.focus({ preventScroll: true });
+    checkoutButton.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "center"
+    });
+  };
+
   document.querySelectorAll("[data-add-all-books]").forEach((button) => {
-    button.addEventListener("click", () => {
-      shopBooks.forEach((book) => selectedShopBookIds.add(book.id));
-      renderShopCart();
-      showToast(`已加入全套 ${shopBooks.length} 本電子書。`);
-      checkoutButton.focus({ preventScroll: true });
-      checkoutButton.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "center"
-      });
+    button.addEventListener("click", () => reviewCompletePlan("ebooks"));
+  });
+
+  document.querySelectorAll("[data-select-membership]").forEach((button) => {
+    button.addEventListener("click", () => reviewCompletePlan("membership"));
+  });
+
+  document.querySelectorAll("[data-shop-plan]").forEach((input) => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      if (input.value === "membership") selectCompletePlan("membership");
+      else {
+        selectedShopPlan = "ebooks";
+        renderShopCart();
+      }
     });
   });
 
   document.querySelector("[data-clear-cart]")?.addEventListener("click", () => {
+    selectedShopPlan = "ebooks";
     selectedShopBookIds.clear();
     renderShopCart();
     showToast("已清空選購區。");
@@ -915,17 +979,6 @@ if ("IntersectionObserver" in window) {
   );
   document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
 
-  if (bookShopSection) {
-    const shopObserver = new IntersectionObserver(
-      ([entry]) => {
-        isBookShopInView = entry.isIntersecting;
-        const books = getShopSelection();
-        renderMobileCart(books, getShopPrice(books.length));
-      },
-      { rootMargin: "-8% 0px -8%", threshold: 0.01 }
-    );
-    shopObserver.observe(bookShopSection);
-  }
 } else {
   document.querySelectorAll(".reveal").forEach((item) => item.classList.add("is-visible"));
 }
@@ -1023,12 +1076,14 @@ window.addEventListener(
     const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     if (progress) progress.style.width = `${ratio * 100}%`;
     backTop?.classList.toggle("is-visible", window.scrollY > 560);
+    syncMobileCartVisibility();
     updateActiveNavigation();
   },
   { passive: true }
 );
 
 window.addEventListener("resize", () => {
+  syncMobileCartVisibility();
   if (window.innerWidth > 960 && menuToggle?.getAttribute("aria-expanded") === "true") {
     setMenuOpen(false);
   }

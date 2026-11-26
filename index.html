@@ -149,7 +149,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="styles.css?v=20261126-books-v1" />
+    <link rel="stylesheet" href="styles.css?v=20261126-membership-v1" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -305,7 +305,7 @@
           <div class="books-heading reveal">
             <p class="section-kicker">著作出版</p>
             <h2 id="books-title">把40年經驗，<br />帶回你的日常。</h2>
-            <p>從美業經營、美甲創業、AI應用到身心、家庭覺察與眷村記憶；12 本精選電子書，任選 2 本 NT$300、4 本 NT$500，或全套 12 本 NT$1,000。</p>
+            <p>從美業經營、美甲創業、AI應用到身心、家庭覺察與眷村記憶；12 本精選電子書，任選 2 本 NT$300、4 本 NT$500，或全套 12 本 NT$1,000。另有 2027 會員方案，年費 NT$1,980，含全套電子書取用與六大會員福利。</p>
           </div>
 
           <section class="book-shop" id="book-shop" aria-labelledby="book-shop-title" data-book-shop data-payment-endpoint="">
@@ -319,6 +319,7 @@
               <div class="book-bundle-action">
                 <strong>NT$1,000</strong>
                 <button class="bundle-button" type="button" data-add-all-books aria-pressed="false">選購全套 12 本</button>
+                <a class="membership-details-link" href="#membership-program">了解 NT$1,980 會員方案</a>
               </div>
             </section>
             <div class="book-shop-layout">
@@ -505,13 +506,58 @@
                 </article>
               </div>
 
+              <section class="membership-program reveal" id="membership-program" aria-labelledby="membership-title">
+                <a class="membership-poster" href="assets/program-2027.png" target="_blank" rel="noopener noreferrer" aria-label="開啟完整的 2027 美萌台灣地區會員方案圖">
+                  <picture>
+                    <source srcset="assets/program-2027.webp" type="image/webp" />
+                    <img src="assets/program-2027.png" width="1024" height="1536" alt="2027 美萌台灣地區會員方案：年費 NT$1,980，提供六大專屬福利" loading="lazy" />
+                  </picture>
+                  <span>點擊查看完整方案圖</span>
+                </a>
+                <div class="membership-copy">
+                  <p class="membership-kicker">全書取用＋會員福利</p>
+                  <h4 id="membership-title">2027 美萌台灣地區會員</h4>
+                  <p class="membership-price"><strong>NT$1,980</strong><span>／2027 年會員年費</span></p>
+                  <p class="membership-intro">加入會員，即可取用目前書架上的全部 12 本電子書，並享有以下六大會員福利。</p>
+                  <ol class="membership-benefits">
+                    <li><strong>免費申請安心商店</strong><span>下載申請表格，審核通過後可下載安心商店標章。</span></li>
+                    <li><strong>SPA 專業叢書免費下載</strong><span>本方案包含目前書架上的全套 12 本電子書取用。</span></li>
+                    <li><strong>學習活動優惠或免費</strong><span>依活動公告，享會員優惠或免費參加學習活動。</span></li>
+                    <li><strong>合作品牌批發價與批發資格</strong><span>可依合作品牌條件申請批發資格與會員批發價格。</span></li>
+                    <li><strong>符合 PIF 的產品可申請上架</strong><span>符合 PIF 條件的產品，可申請批發與零售上架。</span></li>
+                    <li><strong>教育系統、課程與合法儀器上架</strong><span>提供招生、推廣、批發與零售的上架申請機會。</span></li>
+                  </ol>
+                  <p class="membership-terms">安心商店、品牌批發資格與上架申請，須依平台及合作單位的規範與審核結果辦理。活動優惠或免費名額依各活動公告。</p>
+                  <details class="membership-rules">
+                    <summary>平台規範</summary>
+                    <p>不接受多層次傳銷、拉人頭、繳費入會、強迫囤貨、不實宣稱或具爭議之商品與招募行為。</p>
+                  </details>
+                  <button class="bundle-button membership-button" type="button" data-select-membership aria-pressed="false">選擇會員方案・NT$1,980</button>
+                </div>
+              </section>
+
               <aside class="book-cart reveal" aria-label="選購摘要" data-delay="100">
                 <div class="cart-selection" data-cart-dropzone>
                   <p data-cart-empty>尚未選書。請從書架任選 2 本、4 本，或一次選購全套 12 本電子書。</p>
+                  <div class="cart-membership-note" data-cart-membership hidden>
+                    <strong>2027 會員方案已包含全套電子書。</strong>
+                    <p>付款後請回到官方 LINE，辦理會員開通與電子書領取。</p>
+                  </div>
                   <div class="cart-items" data-cart-items aria-live="polite"></div>
                   <button class="cart-clear-button" type="button" data-clear-cart hidden>清空選購</button>
                 </div>
                 <div class="cart-summary">
+                  <fieldset class="cart-plan-options">
+                    <legend>付款方案</legend>
+                    <label>
+                      <input type="radio" name="shop-plan" value="ebooks" data-shop-plan checked />
+                      <span><strong>電子書選購</strong><small>任選 2 本 NT$300、4 本 NT$500，或全套 NT$1,000。</small></span>
+                    </label>
+                    <label>
+                      <input type="radio" name="shop-plan" value="membership" data-shop-plan />
+                      <span><strong>2027 會員＋全書取用</strong><small>年費 NT$1,980，含全套 12 本電子書與六大會員福利。</small></span>
+                    </label>
+                  </fieldset>
                   <div><span>目前選購</span><strong data-cart-count>0 本</strong></div>
                   <div><span>優惠金額</span><strong data-cart-total>NT$0</strong></div>
                   <p data-cart-hint>任選 2 本、4 本，或一次選購全套。</p>
@@ -554,9 +600,9 @@
                 <p class="guide-label">付款後領書流程</p>
                 <h4 id="fulfillment-title">完成付款後，請主動私訊官方 LINE。</h4>
                 <ol>
-                  <li><span>1</span><div><strong>完成付款</strong><small>若未帶入金額，請依方案手動輸入 NT$300、NT$500 或 NT$1,000。</small></div></li>
-                  <li><span>2</span><div><strong>傳送核對資料</strong><small>姓名、付款時間、支付證明截圖與購買書名。</small></div></li>
-                  <li><span>3</span><div><strong>收到電子書</strong><small>後台確認後，由官方 LINE 提供電子檔。</small></div></li>
+                  <li><span>1</span><div><strong>完成付款</strong><small>依方案支付 NT$300、NT$500、NT$1,000 或會員年費 NT$1,980；若未帶入金額，請手動輸入。</small></div></li>
+                  <li><span>2</span><div><strong>傳送核對資料</strong><small>姓名、付款時間、支付證明截圖，以及購買書名或會員方案名稱。</small></div></li>
+                  <li><span>3</span><div><strong>領書與會員開通</strong><small>後台確認後，由官方 LINE 提供電子檔；會員方案另協助辦理會員開通。</small></div></li>
                 </ol>
               </section>
             </div>
@@ -729,13 +775,19 @@
       <div class="checkout-dialog-card">
         <button class="dialog-close" type="button" aria-label="關閉付款確認視窗" data-close-checkout><span></span><span></span></button>
         <p class="dialog-kicker">結帳前最後確認</p>
-        <h2 id="checkout-dialog-title">確認書籍與付款金額</h2>
+        <h2 id="checkout-dialog-title">確認方案與付款金額</h2>
+        <p class="checkout-plan"><span>選購方案</span><strong data-checkout-plan>電子書選購</strong></p>
         <div class="checkout-confirm-summary">
           <div><span>本次選購</span><ul data-checkout-confirm-books></ul></div>
           <div class="checkout-confirm-total"><span>應付金額</span><strong data-checkout-confirm-amount>NT$0</strong></div>
         </div>
+        <section class="checkout-membership-note" data-checkout-membership hidden aria-labelledby="checkout-membership-title">
+          <h3 id="checkout-membership-title">2027 會員年費與權益</h3>
+          <p>NT$1,980 為 2027 年會員年費，包含目前書架全套 12 本電子書取用，以及方案列示的六大會員福利。</p>
+          <p>安心商店申請、品牌批發資格與上架服務須依平台規範審核；付款後請透過官方 LINE 辦理會員開通。</p>
+        </section>
         <div class="manual-payment-note"><strong>請留意付款頁金額</strong><p>目前付款頁可能不會自動帶入金額，請手動輸入 <b data-checkout-manual-amount>NT$0</b> 後再完成付款。</p></div>
-        <div class="after-payment-note"><strong>付款後請回到官方 LINE</strong><p>主動傳送姓名、付款時間、支付證明截圖，並清楚說明購買了哪些書。</p></div>
+        <div class="after-payment-note"><strong>付款後請回到官方 LINE</strong><p>主動傳送姓名、付款時間、支付證明截圖，並清楚說明購買書名或會員方案名稱。</p></div>
         <div class="checkout-dialog-actions">
           <button class="checkout-proceed-button" type="button" data-checkout-proceed>確認，前往付款頁</button>
           <a href="https://lin.ee/XXL9DlJ" target="_blank" rel="noreferrer" data-toast="正在開啟官方 LINE">尚未加入？先加入官方 LINE</a>
@@ -744,7 +796,7 @@
       </div>
     </dialog>
 
-    <script src="locale.js?v=20261126-books-v1"></script>
-    <script src="main.js?v=20261126-books-v1"></script>
+    <script src="locale.js?v=20261126-membership-v1"></script>
+    <script src="main.js?v=20261126-membership-v1"></script>
   </body>
 </html>
