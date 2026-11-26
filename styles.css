@@ -3127,6 +3127,96 @@ html[data-theme="dark"] .manual-payment-note b {
   margin-left: auto;
 }
 
+.book-bundle-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 24px 28px;
+  background: var(--paper-bright);
+  border: 1px solid var(--line-strong);
+}
+
+.book-bundle-offer span {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.76rem;
+}
+
+.book-bundle-offer h4 {
+  margin: 8px 0;
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+.book-bundle-offer p {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.book-bundle-action {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+
+.book-bundle-action strong {
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 400;
+}
+
+.bundle-button {
+  min-height: 48px;
+  padding: 10px 20px;
+  color: var(--paper-bright);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bundle-button:hover,
+.bundle-button:focus-visible {
+  opacity: 0.85;
+}
+
+.bundle-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cart-clear-button {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+@media (max-width: 680px) {
+  .book-bundle-offer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px 20px;
+  }
+
+  .book-bundle-action {
+    text-align: left;
+  }
+}
+
 .book-shop-layout {
   display: block;
 }

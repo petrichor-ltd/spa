@@ -207,6 +207,14 @@ const modalContent = {
     link: "#book-shop",
     actionLabel: "前往選購"
   },
+  "book-nail-business": {
+    kicker: "電子書",
+    title: "甲甲有本生意經",
+    body: "王燕呢把四十年美業與創業輔導經驗，整理成從美甲機操作、設計、成本定價到接客經營的實用指南，陪你把對美甲的喜歡，化為有計畫的創業行動。",
+    points: ["涵蓋設備選購、操作練習、款式設計、服務流程、成本試算與 30 天創業行動計畫。", "適合美甲創業新手、想發展副業的上班族，以及規劃增加美甲服務的美業店家。", "從一次試作、一筆成本與一位顧客的回饋開始，逐步累積作品、信任與經營能力。"],
+    link: "#book-shop",
+    actionLabel: "前往選購"
+  },
   "service-startup": {
     kicker: "服務與專長",
     title: "我想開SPA店",
@@ -409,9 +417,26 @@ const shopBooks = [
       { page: 15, src: "preview-pages/town/page-15.webp" },
       { page: 16, src: "preview-pages/town/page-16.webp" }
     ]
+  },
+  {
+    id: "nail-business",
+    title: "甲甲有本生意經",
+    image: "img/book-nail-business.jpg",
+    modal: "book-nail-business",
+    preview: "preview-books/nail-business-preview.pdf",
+    previewPages: [
+      { page: 13, src: "preview-pages/nail-business/page-13.webp" },
+      { page: 14, src: "preview-pages/nail-business/page-14.webp" },
+      { page: 15, src: "preview-pages/nail-business/page-15.webp" }
+    ]
   }
 ];
 const shopBookMap = new Map(shopBooks.map((book) => [book.id, book]));
+const shopPromotions = [
+  { count: 2, amount: 300, id: "ebook_2_for_300" },
+  { count: 4, amount: 500, id: "ebook_4_for_500" },
+  { count: shopBooks.length, amount: 1000, id: "ebook_all_for_1000" }
+];
 const selectedShopBookIds = new Set();
 let pendingCheckoutOrder = null;
 
@@ -597,14 +622,14 @@ const closeCheckoutDialog = () => {
 
 const getShopSelection = () => Array.from(selectedShopBookIds).map((id) => shopBookMap.get(id)).filter(Boolean);
 
-const getShopPrice = (count) => {
-  if (count === 2) return 300;
-  if (count === 4) return 500;
-  return 0;
-};
+const getShopPromotion = (count) => shopPromotions.find((promotion) => promotion.count === count);
+const getShopPrice = (count) => getShopPromotion(count)?.amount || 0;
+const formatShopAmount = (amount) => `NT$${amount.toLocaleString("en-US")}`;
 
 const getShopHint = (count) => {
-  if (count === 0) return "選滿 2 本即可結帳。";
+  if (count === shopBooks.length) return `全套優惠已成立，${shopBooks.length} 本只要 NT$1,000。`;
+  if (count > 4) return `再加入 ${shopBooks.length - count} 本，即可用 NT$1,000 選購全套；或移除至 4 本。`;
+  if (count === 0) return "任選 2 本、4 本，或一次選購全套。";
   if (count === 1) return "再加入 1 本，即可用 NT$300 結帳。";
   if (count === 2) return "兩本優惠已成立，可直接結帳。";
   if (count === 3) return "再加入 1 本，即可升級四本 NT$500。";
@@ -617,9 +642,9 @@ const renderMobileCart = (books, amount) => {
   mobileCartBar.hidden = !hasBooks;
   mobileCartBar.classList.toggle("is-visible", hasBooks && isBookShopInView);
   mobileCartCount.textContent = `${books.length} 本電子書`;
-  mobileCartTotal.textContent = amount ? `NT$${amount}` : getShopHint(books.length);
+  mobileCartTotal.textContent = amount ? formatShopAmount(amount) : getShopHint(books.length);
   mobileCheckoutButton.disabled = amount === 0;
-  mobileCheckoutButton.textContent = amount ? `確認訂單・NT$${amount}` : "尚未符合優惠";
+  mobileCheckoutButton.textContent = amount ? `確認訂單・${formatShopAmount(amount)}` : "尚未符合優惠";
 };
 
 const buildShopOrder = () => {
@@ -628,7 +653,7 @@ const buildShopOrder = () => {
   return {
     amount,
     count: books.length,
-    promotion: books.length === 4 ? "ebook_4_for_500" : "ebook_2_for_300",
+    promotion: getShopPromotion(books.length)?.id || "",
     books: books.map((book) => ({ id: book.id, title: book.title })),
     description: books.map((book) => book.title).join("、"),
     createdAt: new Date().toISOString()
@@ -681,12 +706,14 @@ const renderShopCart = () => {
   const cartHint = document.querySelector("[data-cart-hint]");
   const checkoutButton = document.querySelector("[data-checkout-button]");
   const checkoutStatus = document.querySelector("[data-checkout-status]");
+  const clearCartButton = document.querySelector("[data-clear-cart]");
   if (!cartItems || !cartEmpty || !cartCount || !cartTotal || !cartHint || !checkoutButton || !checkoutStatus) return;
 
   const books = getShopSelection();
   const amount = getShopPrice(books.length);
   cartItems.textContent = "";
   cartEmpty.hidden = books.length > 0;
+  if (clearCartButton) clearCartButton.hidden = books.length === 0;
 
   books.forEach((book) => {
     const item = document.createElement("div");
@@ -700,14 +727,14 @@ const renderShopCart = () => {
   });
 
   cartCount.textContent = `${books.length} 本`;
-  cartTotal.textContent = amount ? `NT$${amount}` : "NT$0";
+  cartTotal.textContent = formatShopAmount(amount);
   cartHint.textContent = getShopHint(books.length);
   checkoutButton.disabled = amount === 0;
-  checkoutButton.textContent = amount ? `確認訂單・NT$${amount}` : "確認訂單並前往付款";
+  checkoutButton.textContent = amount ? `確認訂單・${formatShopAmount(amount)}` : "確認訂單並前往付款";
   checkoutButton.dataset.checkoutAmount = amount ? String(amount) : "";
   checkoutStatus.dataset.state = amount && !payuniSigningEndpoint ? "warning" : "idle";
   checkoutStatus.textContent = amount && !payuniSigningEndpoint
-    ? `付款頁若未自動帶入，請手動輸入 NT$${amount}；付款後請回 LINE 傳送核對資料。`
+    ? `付款頁若未自動帶入，請手動輸入 ${formatShopAmount(amount)}；付款後請回 LINE 傳送核對資料。`
     : "付款頁若未自動帶入金額，結帳前會再次顯示正確金額。";
 
   renderMobileCart(books, amount);
@@ -725,16 +752,19 @@ const renderShopCart = () => {
     button.setAttribute("aria-pressed", String(isSelected));
     button.disabled = isSelected;
   });
+
+  document.querySelectorAll("[data-add-all-books]").forEach((button) => {
+    const isComplete = books.length === shopBooks.length;
+    button.textContent = isComplete ? "全套已加入" : `選購全套 ${shopBooks.length} 本`;
+    button.setAttribute("aria-pressed", String(isComplete));
+    button.disabled = isComplete;
+  });
 };
 
 const addShopBook = (id) => {
   if (!shopBookMap.has(id)) return;
   if (selectedShopBookIds.has(id)) {
     showToast("這本書已在選購區。");
-    return;
-  }
-  if (selectedShopBookIds.size >= 4) {
-    showToast("四本優惠已選滿。");
     return;
   }
   selectedShopBookIds.add(id);
@@ -757,7 +787,7 @@ const openCheckoutDialog = (order) => {
     item.textContent = book.title;
     checkoutConfirmBooks.append(item);
   });
-  const formattedAmount = `NT$${order.amount}`;
+  const formattedAmount = formatShopAmount(order.amount);
   checkoutConfirmAmount.textContent = formattedAmount;
   checkoutManualAmount.textContent = formattedAmount;
   checkoutProceedButton.disabled = false;
@@ -774,7 +804,7 @@ const beginCheckout = async (order, checkoutButton) => {
   checkoutButton.classList.add("is-loading");
   try {
     if (!payuniSigningEndpoint) {
-      const message = `付款頁若未自動帶入，請手動輸入 NT$${order.amount}。`;
+      const message = `付款頁若未自動帶入，請手動輸入 ${formatShopAmount(order.amount)}。`;
       setCheckoutStatus(message, "warning");
       showToast(message, 2600);
       window.location.href = buildFallbackPaymentUrl(order);
@@ -819,6 +849,25 @@ const initBookShop = () => {
     button.addEventListener("click", () => addShopBook(button.getAttribute("data-add-book")));
   });
 
+  document.querySelectorAll("[data-add-all-books]").forEach((button) => {
+    button.addEventListener("click", () => {
+      shopBooks.forEach((book) => selectedShopBookIds.add(book.id));
+      renderShopCart();
+      showToast(`已加入全套 ${shopBooks.length} 本電子書。`);
+      checkoutButton.focus({ preventScroll: true });
+      checkoutButton.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center"
+      });
+    });
+  });
+
+  document.querySelector("[data-clear-cart]")?.addEventListener("click", () => {
+    selectedShopBookIds.clear();
+    renderShopCart();
+    showToast("已清空選購區。");
+  });
+
   dropzone.addEventListener("click", (event) => {
     const removeButton = event.target.closest("[data-remove-book]");
     if (!removeButton) return;
@@ -828,8 +877,8 @@ const initBookShop = () => {
   const requestCheckout = () => {
     const order = buildShopOrder();
     if (!order.amount) {
-      setCheckoutStatus("請選擇 2 本或 4 本電子書後再結帳。", "warning");
-      showToast("請選擇 2 本或 4 本電子書後再結帳。", 3200);
+      setCheckoutStatus("請選擇 2 本、4 本或全套電子書後再結帳。", "warning");
+      showToast("請選擇 2 本、4 本或全套電子書後再結帳。", 3200);
       return;
     }
     openCheckoutDialog(order);

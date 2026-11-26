@@ -149,7 +149,7 @@
       }
     </script>
 
-    <link rel="stylesheet" href="styles.css?v=20260911-books-v1" />
+    <link rel="stylesheet" href="styles.css?v=20261126-books-v1" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -305,13 +305,24 @@
           <div class="books-heading reveal">
             <p class="section-kicker">著作出版</p>
             <h2 id="books-title">把40年經驗，<br />帶回你的日常。</h2>
-            <p>從美業經營、AI應用到身心、家庭覺察與眷村記憶；11 本精選電子書，任選 2 本 NT$300，或 4 本 NT$500。</p>
+            <p>從美業經營、美甲創業、AI應用到身心、家庭覺察與眷村記憶；12 本精選電子書，任選 2 本 NT$300、4 本 NT$500，或全套 12 本 NT$1,000。</p>
           </div>
 
           <section class="book-shop" id="book-shop" aria-labelledby="book-shop-title" data-book-shop data-payment-endpoint="">
             <h3 class="visually-hidden" id="book-shop-title">選購電子書</h3>
+            <section class="book-bundle-offer reveal" aria-labelledby="all-books-title">
+              <div>
+                <span>全套電子書優惠</span>
+                <h4 id="all-books-title">12 本電子書，一次收藏。</h4>
+                <p>完整收錄書架上的 12 本電子書，包含《甲甲有本生意經》。</p>
+              </div>
+              <div class="book-bundle-action">
+                <strong>NT$1,000</strong>
+                <button class="bundle-button" type="button" data-add-all-books aria-pressed="false">選購全套 12 本</button>
+              </div>
+            </section>
             <div class="book-shop-layout">
-              <div class="book-shop-shelf reveal" aria-label="可選購電子書，共 11 本">
+              <div class="book-shop-shelf reveal" aria-label="可選購電子書，共 12 本">
                 <article class="shop-book" tabindex="0" data-shop-source="spa">
                   <picture>
                     <source srcset="img/S__21012499.webp" type="image/webp" />
@@ -477,17 +488,33 @@
                     </div>
                   </div>
                 </article>
+                <article class="shop-book" tabindex="0" data-shop-source="nail-business">
+                  <picture>
+                    <source srcset="img/book-nail-business.webp" type="image/webp" />
+                    <img src="img/book-nail-business.jpg" alt="甲甲有本生意經 電子書封面" loading="lazy" />
+                  </picture>
+                  <div class="shop-book-copy">
+                    <span>電子書</span>
+                    <strong>甲甲有本生意經</strong>
+                    <small>從美甲機操作、款式設計到定價接客，踏出美甲創業第一步。</small>
+                    <div class="shop-book-actions">
+                      <button type="button" data-preview-book="nail-business">試閱內容</button>
+                      <button type="button" data-add-book="nail-business">加入選購</button>
+                    </div>
+                  </div>
+                </article>
               </div>
 
               <aside class="book-cart reveal" aria-label="選購摘要" data-delay="100">
                 <div class="cart-selection" data-cart-dropzone>
-                  <p data-cart-empty>尚未選書。請從書架任選 2 本或 4 本電子書。</p>
+                  <p data-cart-empty>尚未選書。請從書架任選 2 本、4 本，或一次選購全套 12 本電子書。</p>
                   <div class="cart-items" data-cart-items aria-live="polite"></div>
+                  <button class="cart-clear-button" type="button" data-clear-cart hidden>清空選購</button>
                 </div>
                 <div class="cart-summary">
                   <div><span>目前選購</span><strong data-cart-count>0 本</strong></div>
                   <div><span>優惠金額</span><strong data-cart-total>NT$0</strong></div>
-                  <p data-cart-hint>選滿 2 本即可結帳。</p>
+                  <p data-cart-hint>任選 2 本、4 本，或一次選購全套。</p>
                   <button class="checkout-button" type="button" data-checkout-button disabled>確認訂單並前往付款</button>
                   <small class="checkout-status" data-checkout-status>付款頁若未自動帶入金額，結帳前會再次顯示正確金額。</small>
                 </div>
@@ -527,7 +554,7 @@
                 <p class="guide-label">付款後領書流程</p>
                 <h4 id="fulfillment-title">完成付款後，請主動私訊官方 LINE。</h4>
                 <ol>
-                  <li><span>1</span><div><strong>完成付款</strong><small>若未帶入金額，請手動輸入 NT$300 或 NT$500。</small></div></li>
+                  <li><span>1</span><div><strong>完成付款</strong><small>若未帶入金額，請依方案手動輸入 NT$300、NT$500 或 NT$1,000。</small></div></li>
                   <li><span>2</span><div><strong>傳送核對資料</strong><small>姓名、付款時間、支付證明截圖與購買書名。</small></div></li>
                   <li><span>3</span><div><strong>收到電子書</strong><small>後台確認後，由官方 LINE 提供電子檔。</small></div></li>
                 </ol>
@@ -717,7 +744,7 @@
       </div>
     </dialog>
 
-    <script src="locale.js?v=20261013-books-v1"></script>
-    <script src="main.js?v=20261013-books-v1"></script>
+    <script src="locale.js?v=20261126-books-v1"></script>
+    <script src="main.js?v=20261126-books-v1"></script>
   </body>
 </html>
